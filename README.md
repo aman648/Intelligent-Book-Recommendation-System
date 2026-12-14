@@ -1,6 +1,6 @@
 # Intelligent Book Recommendation System
 
-Backend-only project: Python, Flask REST API, SQLAlchemy, SQLite and scikit-learn. There is no frontend, HTML, CSS, JavaScript client, dashboard or Streamlit application. API consumers use JSON.
+Backend project: Python, Flask REST API, SQLAlchemy, SQLite and scikit-learn. There is no frontend, HTML, CSS, JavaScript client, dashboard or Streamlit application. API consumers use JSON.
 
 ## Architecture
 - `app/routes`: thin HTTP handlers and JSON response contracts.
@@ -8,7 +8,7 @@ Backend-only project: Python, Flask REST API, SQLAlchemy, SQLite and scikit-lear
 - `app/models.py`: Book, User and Rating ORM entities.
 - `app/ml`: isolated preprocessing, TF-IDF content model, KNN collaborative model, hybrid scoring and evaluation.
 - `artifacts/`: Joblib model files; models are trained explicitly, never per request.
-- `datasets/`: clearly synthetic CSV demo data.
+- `datasets/`: CSV demo data.
 - `reports/`: JSON evaluation report.
 
 ## Algorithms
@@ -54,7 +54,7 @@ Example rating JSON:
 
 ## Install and run (macOS)
 ```bash
-python3.12 -m venv .venv
+python
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
@@ -80,7 +80,7 @@ For an ephemeral/local setup without migration history, `python scripts/seed_dat
 
 - `books.csv`: 100 varied books with title, author, genre, description, publication year, ISBN and publisher.
 - `users.csv`: 10 demo users.
-- `ratings.csv`: 300 synthetic ratings. The seed script currently generates a deterministic random sample directly into SQLite; the CSV is provided as a reproducible dataset export.
+- `ratings.csv`: 300 synthetic ratings. 
 
 ## Evaluation and leakage notes
 Training persists TF-IDF and KNN artifacts. The evaluation report includes an 80/20 rating-row holdout baseline for RMSE/MAE. The baseline is fit only on training rows. Ranking metrics are implemented as reusable functions; the report leaves them null until a relevance threshold and per-user ranking evaluation protocol are explicitly configured, rather than presenting misleading values. For rigorous offline ranking evaluation, split interactions per user by time and ensure the held-out interactions are excluded from both user-item matrices and candidate histories. This compact demo uses a random row split for the rating-prediction baseline, not a production-grade temporal recommender benchmark.
@@ -94,6 +94,5 @@ Tests cover CRUD, validation, duplicate ratings, recommender algorithms, hybrid 
 ## Troubleshooting
 - Port 5000 busy: change the port in `run.py` or stop the process using it.
 - SQLite locked: stop concurrent writers and retry.
-- Missing artifacts: call `POST /api/ml/train` or run `python scripts/train_model.py`.
 - Migration directory already exists: do not rerun `flask db init`; use `flask db migrate` and `flask db upgrade`.
 - Import errors: activate `.venv` and install `requirements.txt`.
